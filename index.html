@@ -1,0 +1,140 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>AluFlow – شبیه‌ساز ظرفیت و جریان تولید فویل</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8ecef;--sf:#fff;--ink:#1b2830;--mu:#5b6b75;--ln:#cfd7dc;--ac:#17607d;--ok:#2f7d4f;--wn:#b9770e;--bd:#b23a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12191e;--sf:#1b252c;--ink:#e6edf1;--mu:#93a4af;--ln:#2d3b44;--ac:#5bb5d6;--ok:#5cc184;--wn:#e3a13c;--bd:#e66b5a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12191e;--sf:#1b252c;--ink:#e6edf1;--mu:#93a4af;--ln:#2d3b44;--ac:#5bb5d6;--ok:#5cc184;--wn:#e3a13c;--bd:#e66b5a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
+header{background:var(--ink);color:var(--bg);padding:10px 16px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:10}
+h1{margin:0;font-size:18px;font-weight:800}h1 small{font-weight:400;opacity:.7;margin-inline-start:8px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:6px}
+nav button{background:none;border:0;color:inherit;opacity:.7;padding:8px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{opacity:1;border-color:#7fc4de;font-weight:600}
+main{max-width:1100px;margin:auto;padding:12px 14px 40px}
+.b{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:14px;margin:12px 0}
+.b h2{margin:0 0 8px;font-size:16px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{border-inline-start:4px solid var(--ac);padding:4px 12px}.k b{display:block;font-size:22px}.k span{color:var(--mu);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:5px 8px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-weight:600}
+.w{overflow-x:auto}input,select,button,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:3px 8px}
+input[type=number]{width:84px}input[type=text]{width:150px}button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.t{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;background:var(--wn);color:#fff;margin-inline-start:6px}
+.ch{display:inline-block;margin:2px;padding:0 9px;border-radius:12px;border:1px solid var(--ln);cursor:pointer;font-size:13px}.ch.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{height:14px;background:var(--bg);border-radius:3px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%}
+.wn{color:var(--wn)}.er{color:var(--bd)}.ok{color:var(--ok)}.mu{color:var(--mu);font-size:13px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+svg{width:100%;height:auto;direction:ltr}svg text{fill:var(--ink);font:11px Vazirmatn,Tahoma,sans-serif}
+textarea{width:100%;min-height:120px;direction:ltr;box-sizing:border-box}
+</style></head><body>
+<header><h1>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></h1><nav id="nv"></nav></header>
+<main id="app"></main>
+<script>
+const K='aluflow_v1',OPN={rewind:'بازپیچی',p1:'پاس ۱',p2:'پاس ۲',p3:'پاس ۳',p4:'پاس ۴',p5:'پاس ۵',trim:'تریم',trim2:'تریم دوم',trimshaft:'تریم شفت',double:'دوبله',custom:'عملیات سفارشی'},ALL=Object.keys(OPN),COL=['#17607d','#b9770e','#2f7d4f','#7a4fa0','#b23a2b','#5b6b75'];
+const st=(op)=>({op,m:[],loss:0,sp:0});
+const D=()=>({set:{w:1,dc:235,rt:340,od:915,mode:'rt',rho:2700,h:10,cool:12,eff:80,days:7},
+passes:[[1,200,90,200],[2,90,45,300],[3,45,25,350],[4,25,14,350],[5,14,7,350]].map(a=>({id:'p'+a[0],in:a[1],out:a[2],sp:a[3],on:1})),
+cap:{rewind:14,trim:12,trim2:12,trimshaft:12,double:9,custom:12},
+machines:[...['Q2','Q3','Q4','Q5'].map(n=>({id:n,name:n,on:1,ok:1,ops:['p1','p2','p3','p4','p5']})),...['داپلر ۱','داپلر ۲'].map((n,i)=>({id:'D'+(i+1),name:n,on:1,ok:0,ops:['rewind','trim','trim2','trimshaft','double']}))],
+products:[{id:'a',name:'۷ میکرون',note:1,route:['rewind','p1','p2','p3','trim','p4','double','p5'].map(st)},{id:'b',name:'۱۴ میکرون',note:1,route:['rewind','p1','p2','p3','p4'].map(st)}],
+plan:[{p:'a',t:15,pr:1},{p:'b',t:20,pr:2}]});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.set)S=D();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),n=(x,d=1)=>fa((+x).toFixed(d).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''));
+const fT=m=>fa('روز '+(Math.floor(m/1440)+1)+' – '+String(Math.floor(m%1440/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0'));
+/* ===== موتور محاسبات ===== */
+const rtOf=s=>s.mode=='od'?(s.od-s.dc)/2:s.rt;
+const mass=s=>{const r=s.dc/2000,R=r+rtOf(s)/1000;return Math.PI*(R*R-r*r)*s.w*s.rho};
+const isRoll=o=>/^p\d$/.test(o);
+const pass=(S,id)=>S.passes.find(x=>x.id===id);
+const len=(M,rho,w,tUm)=>M/(rho*w*tUm*1e-6);
+function dur(S,s,c,m,eff){if(isRoll(s.op)){const p=pass(S,s.op),L=len(c.mass,S.set.rho,S.set.w,p.in),sp=s.sp||p.sp,run=L/sp;return{run,occ:(run+S.set.h)/eff}}
+const r=c.mass/1000/((S.cap[s.op]||12)/720);return{run:r,occ:r/eff}}
+const capable=(S,s,ms)=>S.machines.filter(m=>m.on&&(!ms||ms[m.id])&&m.ops.includes(s.op)&&(!s.m.length||s.m.includes(m.id)));
+const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];
+function sim(S,eff){const M=mass(S.set),ms={},coils=[],blocks=[],warn=[];
+S.machines.filter(m=>m.on).forEach(m=>ms[m.id]={m,busy:0,tons:0,wait:0,n:0,free:0});
+let k=1001;S.plan.forEach((pl,pi)=>{const pr=S.products.find(x=>x.id===pl.p);if(!pr)return;if(!pr.route.length){warn.push(`مسیر «${pr.name}» خالی است`);return}
+const cnt=Math.ceil(pl.t*1000/M-1e-9);for(let i=0;i<cnt;i++)coils.push({id:'C-'+k++,pr,pi,prio:pl.pr,mass:M,i:0,ready:0,hist:[],done:0,fin:0})});
+for(;;){let best=null;
+for(const c of coils){if(c.done)continue;const s=c.pr.route[c.i],cand=capable(S,s,ms);
+if(!cand.length){c.done=2;warn.push(`${c.id}: برای «${OPN[s.op]}» دستگاه مجاز فعالی نیست`);continue}
+if(isRoll(s.op)&&!(pass(S,s.op)&&pass(S,s.op).on)){c.done=2;warn.push(`${c.id}: ${OPN[s.op]} غیرفعال است`);continue}
+for(const m of cand){const s0=Math.max(c.ready,ms[m.id].free),key=[s0,c.prio,c.ready];if(!best||cmp(key,best.key)<0)best={c,m,s,key,s0}}}
+if(!best)break;const{c,m,s,s0}=best,d=dur(S,s,c,m,eff),e=s0+d.occ,x=ms[m.id];
+x.free=e;x.busy+=d.occ;x.tons+=c.mass/1000;x.n++;x.wait+=s0-c.ready;
+const cool=isRoll(s.op)?S.set.cool*60:0;
+c.hist.push({op:s.op,m:m.name,s:s0,e,rd:e+cool,w:s0-c.ready});blocks.push({m:m.id,s:s0,e,c:c.id,pi:c.pi,op:s.op});
+c.mass*=1-s.loss/100;c.ready=e+cool;c.i++;if(c.i>=c.pr.route.length){c.done=1;c.fin=e}}
+const fin=coils.filter(c=>c.done==1),mk=Math.max(0,...fin.map(c=>c.fin)),tons=fin.reduce((a,c)=>a+c.mass/1000,0);
+return{M,ms,coils,blocks,warn,mk,tons,tpd:mk?tons/(mk/1440):0}}
+function val(S,pr){const w=[];let cur=null;pr.route.forEach((s,i)=>{if(isRoll(s.op)){const p=pass(S,s.op);if(!p||!p.on){w.push(`مرحله ${fa(i+1)}: ${OPN[s.op]} غیرفعال است`);return}
+if(p.out>=p.in)w.push(`${OPN[s.op]}: ضخامت خروجی باید کمتر از ورودی باشد`);if(cur!=null&&cur!==p.in)w.push(`مرحله ${fa(i+1)}: ضخامت ورودی ${fa(p.in)} با خروجی قبلی ${fa(cur)} سازگار نیست`);cur=p.out}
+if(!capable(S,s).length)w.push(`مرحله ${fa(i+1)}: دستگاه مجاز فعالی برای ${OPN[s.op]} نیست`)});return w}
+function wip(r,T){const o={'تکمیل‌شده':0,'در حال عملیات':0,'در حال خنک‌کاری':0,'در صف / آماده':0};
+r.coils.forEach(c=>{if(c.done==1&&c.fin<=T){o['تکمیل‌شده']++;return}let x=null;c.hist.forEach(h=>{if(h.s<=T)x=h});
+if(!x||T>=x.rd)o['در صف / آماده']++;else if(T<x.e)o['در حال عملیات']++;else o['در حال خنک‌کاری']++});return o}
+function extra(S,r){return S.products.map(pr=>{const per={};pr.route.forEach(s=>{const cand=capable(S,s,r.ms);cand.forEach(m=>{per[m.id]=(per[m.id]||0)+dur(S,s,{mass:r.M},m,S.set.eff/100).occ/cand.length/(r.M/1000)})});
+let b=1e12,l='';for(const id in per){const t=Math.max(0,r.mk-r.ms[id].busy)/per[id];if(t<b){b=t;l=r.ms[id].m.name}}return{pr,t:b==1e12?0:b,l}})}
+function tests(){const T=[],s=D(),M=mass(s.set),ok=(a,b)=>T.push([a,!!b]);
+ok('وزن کویل ≈ ۱۶۶۶ کیلوگرم',Math.abs(M-1666)<2);
+const s2=D();s2.set.w=2;ok('وزن متناسب با عرض',Math.abs(mass(s2.set)-2*M)<1e-6);
+ok('طول نوار با ضخامت نسبت وارون دارد',Math.abs(len(M,2700,1,100)*2-len(M,2700,1,50))<1e-6);
+const c={mass:M},d=dur(s,st('p1'),c,{},1);ok('زمان نورد = طول ورودی ÷ سرعت',Math.abs(d.run-len(M,2700,1,200)/200)<1e-9);ok('هندلینگ به اشغال دستگاه اضافه می‌شود',Math.abs(d.occ-d.run-10)<1e-9);
+const r12=sim(s,.8),s3=D();s3.set.cool=8;const r8=sim(s3,.8),bz=r=>Object.values(r.ms).reduce((a,x)=>a+x.busy,0);
+ok('خنک‌کاری ۱۲→۸: اشغال دستگاه ثابت، گردش کوتاه‌تر',Math.abs(bz(r12)-bz(r8))<1e-6&&r8.mk<r12.mk);
+ok('خنک‌کاری جزو اشغال دستگاه نیست و کویل زودتر آماده نمی‌شود',r12.coils.every(c=>c.hist.every(h=>Math.abs(h.rd-h.e-(isRoll(h.op)?720:0))<1e-6)));
+let ov=true;Object.keys(r12.ms).forEach(id=>{const b=r12.blocks.filter(x=>x.m==id).sort((a,b)=>a.s-b.s);for(let i=1;i<b.length;i++)if(b[i].s<b[i-1].e-1e-9)ov=false});ok('هیچ دستگاهی هم‌زمان دو کویل ندارد',ov);
+ok('راندمان ۶۰٪ کمتر از ۸۰٪ ظرفیت می‌دهد',sim(s,.6).tpd<r12.tpd);
+ok('چند محصول هم‌زمان بارگذاری می‌شوند',new Set(r12.blocks.map(b=>b.pi)).size==2);return T}
+/* ===== رابط ===== */
+let tab='d',selC='',tD=null,io='';
+const TABS={d:'داشبورد',g:'برنامه و شبیه‌سازی',p:'محصولات و ریداکشن',e:'تجهیزات',c:'گزارش ظرفیت',s:'تنظیمات'};
+const num=(p,v,u='',stp='any')=>`<input type=number step="${stp}" data-p="${p}" value="${v}"> ${u}`;
+const colr=l=>l>.95?'var(--bd)':l>.75?'var(--wn)':'var(--ok)';
+function pd(){S.plan.forEach(x=>{if(!S.products.some(p=>p.id==x.p))x.p=S.products[0]?.id})}
+const V={
+d(r){const H=S.set.days*1440,ms=Object.values(r.ms),mx=ms.slice().sort((a,b)=>b.busy-a.busy)[0],mn=ms.slice().sort((a,b)=>a.busy-b.busy)[0],tg=S.plan.reduce((a,x)=>a+ +x.t,0),inH=r.coils.filter(c=>c.done==1&&c.fin<=H).reduce((a,c)=>a+c.mass/1000,0);
+const ef=[...new Set([60,70,80,90,S.set.eff])].sort((a,b)=>a-b).map(e=>{const q=sim(S,e/100),b=Object.values(q.ms).sort((a,b)=>b.busy-a.busy)[0];return`<tr><td>${fa(e)}٪</td><td>${n(q.mk/1440,2)} روز</td><td>${n(q.tpd,1)} تن/روز</td><td>${n(q.tpd*7,0)} / ${n(q.tpd*30,0)}</td><td>${b?b.m.name:'-'}</td></tr>`}).join('');
+const w=wip(r,H),ex=extra(S,r).map(x=>`<tr><td>${x.pr.name}</td><td>${n(x.t,1)} تن</td><td>${x.l}</td></tr>`).join('');
+return`${r.warn.length?`<div class="b er">${[...new Set(r.warn)].slice(0,6).join('<br>')}</div>`:''}
+<div class="b g"><div class="k"><b>${n(r.M,0)} کیلوگرم</b><span>وزن نظری هر کویل (از فرمول)</span></div><div class="k"><b>${n(r.tpd,1)} تن/روز</b><span>ظرفیت قابل تحقق سالن در این برنامه (راندمان ${fa(S.set.eff)}٪)</span></div><div class="k"><b>${n(tg,0)} / ${n(r.tons,1)} تن</b><span>هدف / تکمیل‌شده کل برنامه</span></div><div class="k"><b>${n(inH,1)} تن</b><span>تکمیل تا پایان ${fa(S.set.days)} روز</span></div></div>
+<div class="b"><h2>بار دستگاه‌ها</h2><div class="w"><table><tr><th>دستگاه</th><th>بار</th><th>ساعت اشغال</th><th>ساعت آزاد</th><th>تن</th><th>کویل</th><th>میانگین انتظار</th></tr>${ms.map(x=>{const l=r.mk?x.busy/r.mk:0;return`<tr><td>${x.m.name}${x.m.ok?'':'<span class=t>نیازمند تأیید</span>'}</td><td><div class=bar><i style="width:${Math.min(100,l*100)}%;background:${colr(l)}"></i></div> ${n(l*100,0)}٪</td><td>${n(x.busy/60)}</td><td>${n(Math.max(0,r.mk-x.busy)/60)}</td><td>${n(x.tons)}</td><td>${fa(x.n)}</td><td>${n(x.n?x.wait/x.n/60:0)} ساعت</td></tr>`}).join('')}</table></div>
+<p>${mx&&mx.busy?`گلوگاه اصلی: <b>${mx.m.name}</b> · بیشترین ظرفیت آزاد: <b>${mn.m.name}</b>`:'برنامه‌ای برای شبیه‌سازی نیست.'}</p></div>
+<div class="b"><h2>مقایسه راندمان‌ها</h2><div class="w"><table><tr><th>راندمان</th><th>مدت برنامه</th><th>ظرفیت خط</th><th>هفته / ماه (تن)</th><th>گلوگاه</th></tr>${ef}</table></div><p class=mu>راندمان فرضی است و ضریب زمان در دسترس دستگاه اعمال می‌شود؛ توقف واقعی جداگانه مدل نشده است.</p></div>
+<div class="b g"><div><h2>وضعیت کویل‌ها در پایان ${fa(S.set.days)} روز</h2><table>${Object.entries(w).map(([k,v])=>`<tr><td>${k}</td><td>${fa(v)}</td></tr>`).join('')}</table></div>
+<div><h2>افزودن محصول با ظرفیت آزاد (برآورد)</h2><table><tr><th>محصول</th><th>تناژ قابل افزودن</th><th>محدودکننده</th></tr>${ex}</table><p class=mu>بر اساس ساعت آزاد دستگاه‌ها و مسیر فعلی هر محصول؛ برآورد تقریبی است.</p></div></div>`},
+g(r){pd();const mk=r.mk||1,W=900,L=60,rows=Object.values(r.ms),h=rows.length*26+22,id=Object.keys(r.ms);
+const bl=r.blocks.map(b=>{const y=id.indexOf(b.m)*26+4,x=L+b.s/mk*W,w=Math.max(1,(b.e-b.s)/mk*W);return`<rect x="${x}" y="${y}" width="${w}" height="20" fill="${COL[b.pi%6]}" opacity=".9" style="cursor:pointer" onclick="selC='${b.c}';draw()"><title>${b.c} · ${OPN[b.op]} · ${fT(b.s)}</title></rect>`}).join('');
+const dn=Math.ceil(mk/1440),tk=dn<=60?Array.from({length:dn+1},(_,i)=>`<line x1="${L+i*1440/mk*W}" x2="${L+i*1440/mk*W}" y1="0" y2="${h-14}" stroke="var(--ln)"/><text x="${L+i*1440/mk*W}" y="${h-2}" text-anchor="middle">${i}</text>`).join(''):'';
+const c=r.coils.find(x=>x.id==selC)||r.coils[0];if(tD==null)tD=S.set.days;
+return`<div class="b"><h2>برنامه تولید (سناریو)</h2><div class="w"><table><tr><th>محصول</th><th>تناژ هدف</th><th>اولویت (۱ = بالاتر)</th><th>تعداد کویل</th><th></th></tr>${S.plan.map((x,i)=>`<tr><td><select data-p="plan.${i}.p">${S.products.map(p=>`<option value="${p.id}" ${p.id==x.p?'selected':''}>${p.name}</option>`).join('')}</select></td><td>${num('plan.'+i+'.t',x.t,'تن')}</td><td>${num('plan.'+i+'.pr',x.pr,'','1')}</td><td>${fa(Math.ceil(x.t*1000/r.M-1e-9))}</td><td><button onclick="S.plan.splice(${i},1);save();draw()">حذف</button></td></tr>`).join('')}</table></div>
+<div class=r><button onclick="S.plan.push({p:S.products[0].id,t:10,pr:S.plan.length+1});save();draw()">افزودن محصول به برنامه</button><label>راندمان ${num('set.eff',S.set.eff,'٪')}</label><label>بازه گزارش ${num('set.days',S.set.days,'روز')}</label></div></div>
+<div class="b"><h2>گانت دستگاه‌ها <span class=mu>(روز؛ روی هر بلوک بزنید)</span></h2><div class=w><svg viewBox="0 0 ${W+L+10} ${h}">${tk}${rows.map((x,i)=>`<text x="${L-6}" y="${i*26+18}" text-anchor="end">${x.m.name}</text>`).join('')}${bl}</svg></div>
+<div class=r>${S.plan.map(x=>x.p).filter((v,i,a)=>a.indexOf(v)==i).map(p=>{const i=S.plan.findIndex(x=>x.p==p);return`<span><i style="display:inline-block;width:12px;height:12px;background:${COL[i%6]}"></i> ${S.products.find(q=>q.id==p)?.name}</span>`}).join('')}</div></div>
+${c?`<div class="b"><h2>جزئیات کویل</h2><div class=r><select onchange="selC=this.value;draw()">${r.coils.map(x=>`<option ${x.id==c.id?'selected':''}>${x.id}</option>`).join('')}</select><span>${c.pr.name} · ${n(c.mass)} کیلوگرم</span></div><div class=w><table><tr><th>مرحله</th><th>دستگاه</th><th>شروع</th><th>پایان</th><th>آماده مرحله بعد</th><th>انتظار در صف</th></tr>${c.hist.map(h=>`<tr><td>${OPN[h.op]}</td><td>${h.m}</td><td>${fT(h.s)}</td><td>${fT(h.e)}</td><td>${h.rd>h.e?fT(h.rd)+' (خنک‌کاری)':'—'}</td><td>${n(h.w/60)} ساعت</td></tr>`).join('')}</table></div></div>`:''}`},
+p(r){return`<div class=r><button class=p onclick="S.products.push({id:'x'+Date.now(),name:'محصول جدید',note:1,route:[]});save();draw()">محصول جدید</button><span class=mu>مسیرهای نمونه واقعی نیستند؛ ترتیب مراحل را خودتان تأیید کنید.</span></div>`+S.products.map((pr,pi)=>{const w=val(S,pr);return`<div class=b><div class=r><input type=text data-p="products.${pi}.name" value="${pr.name}">${pr.note?`<span class=t>نمونه – نیازمند تأیید</span>`:''}<button onclick="S.products[${pi}].note=0;save();draw()">تأیید مسیر</button><button onclick="cp(${pi})">کپی</button><button onclick="S.products.splice(${pi},1);save();draw()">حذف</button></div>
+<div class=w><table>${pr.route.map((s,i)=>`<tr><td>${fa(i+1)}</td><td><b>${OPN[s.op]}</b></td><td>${S.machines.filter(m=>m.ops.includes(s.op)).map(m=>`<span class="ch ${s.m.includes(m.id)?'on':''}" onclick="tg(${pi},${i},'${m.id}')">${m.name}</span>`).join('')||'<span class=er>دستگاهی ندارد</span>'}<span class=mu>${s.m.length?'':'همه'}</span></td><td>افت ${num('products.'+pi+'.route.'+i+'.loss',s.loss,'٪')}</td><td>${isRoll(s.op)?'سرعت '+num('products.'+pi+'.route.'+i+'.sp',s.sp,'m/min'):''}</td><td><button onclick="mv(${pi},${i},-1)">↑</button><button onclick="mv(${pi},${i},1)">↓</button><button onclick="S.products[${pi}].route.splice(${i},1);save();draw()">×</button></td></tr>`).join('')}</table></div>
+<div class=r><select id="ns${pi}">${ALL.map(o=>`<option value="${o}">${OPN[o]}</option>`).join('')}</select><button onclick="S.products[${pi}].route.push(st(ns${pi}.value));save();draw()">افزودن مرحله</button></div>${w.length?`<div class=wn>${w.join('<br>')}</div>`:'<div class=ok>مسیر سازگار است.</div>'}</div>`}).join('')},
+e(r){return`<div class=b><h2>دستگاه‌ها</h2><div class=w><table>${S.machines.map((m,i)=>`<tr><td><input type=text data-p="machines.${i}.name" value="${m.name}">${m.ok?'':'<span class=t>نیازمند تأیید</span>'}</td><td><label><input type=checkbox data-p="machines.${i}.on" ${m.on?'checked':''}> فعال</label></td><td>${ALL.map(o=>`<span class="ch ${m.ops.includes(o)?'on':''}" onclick="to(${i},'${o}')">${OPN[o]}</span>`).join('')}</td><td>${m.ok?'':`<button onclick="S.machines[${i}].ok=1;save();draw()">تأیید انتساب</button>`}</td></tr>`).join('')}</table></div><div class=r><button onclick="const x=prompt('نام دستگاه');if(x){S.machines.push({id:'m'+Date.now(),name:x,on:1,ok:0,ops:[]});save();draw()}">افزودن دستگاه</button></div><p class=mu>انتساب تریم، بازپیچی و دوبله به داپلرها هنوز تأیید نشده؛ هر دستگاه در هر لحظه یک کار انجام می‌دهد.</p></div>
+<div class=b><h2>پاس‌های نورد</h2><table><tr><th>پاس</th><th>ورودی (µm)</th><th>خروجی (µm)</th><th>سرعت (m/min)</th><th>فعال</th></tr>${S.passes.map((p,i)=>`<tr><td>${OPN[p.id]}</td><td>${num('passes.'+i+'.in',p.in)}</td><td>${num('passes.'+i+'.out',p.out)}</td><td>${num('passes.'+i+'.sp',p.sp)}</td><td><input type=checkbox data-p="passes.${i}.on" ${p.on?'checked':''}></td></tr>`).join('')}</table></div>
+<div class=b><h2>ظرفیت عملیات جانبی (تن در ۱۲ ساعت)</h2><div class=r>${['rewind','trimshaft','trim','trim2','double','custom'].map(o=>`<label>${OPN[o]} ${num('cap.'+o,S.cap[o])}</label>`).join('')}</div></div>`},
+c(r){const M=r.M,e=[60,70,80,90],ps=S.passes.filter(p=>p.on).map(p=>{const o=dur(S,{op:p.id,m:[]},{mass:M},{},1).occ;return[OPN[p.id],o,e.map(x=>1440*x/100/o*M/1000)]}),au=['rewind','trimshaft','double'].map(o=>[OPN[o],S.cap[o]*60,e.map(x=>S.cap[o]*2*x/100)]),f=S.set.eff/100;
+const row=a=>`<tr><td>${a[0]}</td><td>${n(a[1],1)}</td>${a[2].map(v=>`<td>${n(v,1)}</td>`).join('')}<td>${n(a[2][2]*7,0)} / ${n(a[2][2]*30,0)}</td></tr>`;
+return`<div class=b><h2>ظرفیت نظری مستقل هر دستگاه (خوراک همیشه آماده)</h2><div class=w><table><tr><th>عملیات</th><th>اشغال هر کویل (دقیقه)</th>${e.map(x=>`<th>${fa(x)}٪ تن/روز</th>`).join('')}<th>هفته / ماه (۸۰٪)</th></tr>${ps.map(row).join('')}${au.map(a=>row([a[0],M/1000/(a[1]/720)/1*1,a[2]])).join('')}</table></div><p class=mu>اشغال هر کویل شامل هندلینگ است و خنک‌کاری را شامل نمی‌شود. عملیات جانبی روی یک دستگاه مشترک جمع زده نمی‌شوند.</p></div>
+<div class=b><h2>ظرفیت قابل تحقق خط (شبیه‌سازی)</h2><p>${n(r.tpd,1)} تن/روز · ${n(r.tpd*7,0)} تن/هفته · ${n(r.tpd*30,0)} تن/ماه، با راندمان ${fa(S.set.eff)}٪ و برنامه فعلی. این عدد به برنامه محصولات بستگی دارد و با جمع ظرفیت مستقل دستگاه‌ها برابر نیست.</p></div>
+<div class=b><h2>خروجی گزارش</h2><button onclick="io=['دستگاه,ساعت اشغال,بار %,تن,کویل,میانگین انتظار (ساعت)',...Object.values(r.ms).map(x=>[x.m.name,(x.busy/60).toFixed(1),(r.mk?x.busy/r.mk*100:0).toFixed(0),x.tons.toFixed(2),x.n,(x.n?x.wait/x.n/60:0).toFixed(1)].join(','))].join('\\n');draw()">نمایش CSV</button></div>`},
+s(r){const T=tests();return`<div class=b><h2>مشخصات پایه</h2><div class=r><label>عرض ${num('set.w',S.set.w,'m')}</label><label>قطر لوله ${num('set.dc',S.set.dc,'mm')}</label><label>چگالی ${num('set.rho',S.set.rho,'kg/m³')}</label><label>هندلینگ ${num('set.h',S.set.h,'دقیقه')}</label><label>خنک‌کاری ${num('set.cool',S.set.cool,'ساعت')}</label><label>راندمان ${num('set.eff',S.set.eff,'٪')}</label></div>
+<div class=r>ورودی ابعاد کویل: <select data-p="set.mode"><option value=rt ${S.set.mode=='rt'?'selected':''}>ضخامت شعاعی آلومینیوم</option><option value=od ${S.set.mode=='od'?'selected':''}>قطر خارجی کویل</option></select>${S.set.mode=='rt'?num('set.rt',S.set.rt,'mm'):num('set.od',S.set.od,'mm')}<span class=mu>شعاع خارجی ${n(S.set.dc/2+rtOf(S.set),1)} mm</span></div><p class=mu>مبنای ظرفیت: ۲۴ ساعت، ۷ روز در هفته، ۳۰ روز در ماه.</p></div>
+<div class=b><h2>پشتیبان‌گیری</h2><div class=r><button onclick="io=JSON.stringify(S);draw()">نمایش پشتیبان JSON</button><button onclick="try{S=JSON.parse(io.trim());if(!S.set)throw 0;save();draw()}catch(e){alert('JSON معتبر نیست؛ متن پشتیبان را در کادر بچسبانید.')}">بازیابی از کادر</button><button onclick="if(confirm('همه تنظیمات به نمونه اولیه برگردد؟')){S=D();save();draw()}">بازنشانی</button></div></div>
+<div class=b><h2>تست‌های خودکار</h2>${T.map(t=>`<div class="${t[1]?'ok':'er'}">${t[1]?'✓':'✗'} ${t[0]}</div>`).join('')}</div>`}};
+function draw(){const r=sim(S,S.set.eff/100);$('#nv').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${v}</button>`).join('');
+$('#app').innerHTML=V[tab](r)+(io?`<div class=b><textarea id=io>${io.replace(/</g,'&lt;')}</textarea><div class=r><button onclick="const t=document.getElementById('io');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}">کپی</button><button onclick="io='';draw()">بستن</button></div></div>`:'')}
+const $=s=>document.querySelector(s);
+document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const v=t.type=='checkbox'?+t.checked:t.type=='number'?+t.value:t.value,a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a.at(-1)]=v;save();draw()});
+const tg=(p,i,m)=>{const a=S.products[p].route[i].m,k=a.indexOf(m);k<0?a.push(m):a.splice(k,1);save();draw()};
+const to=(i,o)=>{const a=S.machines[i].ops,k=a.indexOf(o);k<0?a.push(o):a.splice(k,1);S.machines[i].ok=0;save();draw()};
+const mv=(p,i,d)=>{const a=S.products[p].route,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();draw()};
+const cp=i=>{const c=JSON.parse(JSON.stringify(S.products[i]));c.id='x'+Date.now();c.name+=' (کپی)';S.products.push(c);save();draw()};
+draw();
+</script></body></html>
