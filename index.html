@@ -26,9 +26,38 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .wn{color:var(--wn)}.er{color:var(--bd)}.ok{color:var(--ok)}.mu{color:var(--mu);font-size:13px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
 svg{width:100%;height:auto;direction:ltr}svg text{fill:var(--ink);font:11px Vazirmatn,Tahoma,sans-serif}
 textarea{width:100%;min-height:120px;direction:ltr;box-sizing:border-box}
+:root{--bg:#edf0f2;--ac:#0e6a8a;--sh:0 1px 2px rgba(20,40,50,.06),0 4px 14px rgba(20,40,50,.05)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f161b;--ac:#5bb5d6;--sh:0 1px 2px #0006}}
+:root[data-theme=dark]{--bg:#0f161b;--ac:#5bb5d6;--sh:0 1px 2px #0006}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{background:#16232b}
+header{background:linear-gradient(135deg,#16232b,#24404f);color:#fff;padding:12px 18px 0;box-shadow:0 2px 12px #0003}
+.top{display:flex;align-items:center;gap:12px}.top h1{flex:1;display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.3}
+h1 small{display:block;font-size:12px;opacity:.7;margin:0}.logo{width:34px;height:34px;flex:none}
+.th{background:#ffffff18;border:1px solid #ffffff30;color:#fff;border-radius:20px;padding:2px 14px;font-size:13px}.th:hover{background:#ffffff2a}
+nav{gap:4px;margin-top:8px;scrollbar-width:none}nav button{border-radius:9px 9px 0 0;border-bottom:0;padding:9px 16px;color:#fff;transition:background .15s,opacity .15s}
+nav button:hover{opacity:1;background:#ffffff14}nav button.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:800;box-shadow:inset 0 3px 0 var(--ac)}
+main{padding:18px 16px 48px}
+.b{border-radius:12px;box-shadow:var(--sh);padding:18px 20px;margin:16px 0}
+.b h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 12px}.b h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ac)}
+.g{gap:14px}.k{background:var(--bg);border-radius:10px;padding:14px 16px;border-inline-start:0;border-top:3px solid var(--ac)}
+.k b{font-size:26px;font-weight:800;line-height:1.3}.k:nth-child(2){border-color:var(--ok)}.k:nth-child(3){border-color:var(--wn)}.k:nth-child(4){border-color:#7a4fa0}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--ln);border-radius:12px;overflow:hidden;margin:16px 0;box-shadow:var(--sh)}
+.hero div{background:linear-gradient(135deg,#16232b,#24404f);color:#fff;padding:16px 20px}.hero span{display:block;font-size:13px;opacity:.75}.hero b{font-size:24px;font-weight:800}
+th{font-size:12.5px;white-space:nowrap}tr:hover td{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+input,select,button,textarea{border-radius:8px;min-height:34px;transition:border-color .15s,background .15s,box-shadow .15s}
+input:hover,select:hover,button:hover{border-color:var(--ac)}button:active{transform:translateY(1px)}button.p:hover{filter:brightness(1.1)}
+.ch{padding:1px 11px;transition:all .15s}.ch:hover{border-color:var(--ac)}
+.bar{height:12px;border-radius:6px}.bar i{border-radius:6px;transform-origin:right;animation:gr .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes gr{from{transform:scaleX(0)}}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+#app.in{animation:fi .28s ease-out}svg rect{transition:opacity .15s}svg rect:hover{opacity:1!important;filter:brightness(1.15)}
+.t{background:color-mix(in srgb,var(--wn) 16%,transparent);color:var(--wn);border:1px solid var(--wn);font-size:11.5px}
+footer{text-align:center;color:var(--mu);font-size:12.5px;padding:0 16px 28px}
+@media(max-width:600px){main{padding:10px 10px 40px}.b{padding:14px}.k b{font-size:22px}nav button{padding:8px 12px}input[type=text]{width:110px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></h1><nav id="nv"></nav></header>
-<main id="app"></main>
+<header><div class="top"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#cfd8de"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0e6a8a" stroke-width="3"/><circle cx="16" cy="16" r="3.5" fill="#16232b"/></svg><span>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></span></h1><button class="th" onclick="th()" aria-label="تغییر تم روشن/تیره">☾ / ☀</button></div><nav id="nv"></nav></header>
+<main id="app"></main><footer>AluFlow · مسیرها و انتساب‌های نمونه نیازمند تأیید است · داده‌ها فقط در مرورگر شما ذخیره می‌شود</footer>
 <script>
 const K='aluflow_v1',OPN={rewind:'بازپیچی',p1:'پاس ۱',p2:'پاس ۲',p3:'پاس ۳',p4:'پاس ۴',p5:'پاس ۵',trim:'تریم',trim2:'تریم دوم',trimshaft:'تریم شفت',double:'دوبله',custom:'عملیات سفارشی'},ALL=Object.keys(OPN),COL=['#17607d','#b9770e','#2f7d4f','#7a4fa0','#b23a2b','#5b6b75'];
 const st=(op)=>({op,m:[],loss:0,sp:0});
@@ -97,7 +126,7 @@ const V={
 d(r){const H=S.set.days*1440,ms=Object.values(r.ms),mx=ms.slice().sort((a,b)=>b.busy-a.busy)[0],mn=ms.slice().sort((a,b)=>a.busy-b.busy)[0],tg=S.plan.reduce((a,x)=>a+ +x.t,0),inH=r.coils.filter(c=>c.done==1&&c.fin<=H).reduce((a,c)=>a+c.mass/1000,0);
 const ef=[...new Set([60,70,80,90,S.set.eff])].sort((a,b)=>a-b).map(e=>{const q=sim(S,e/100),b=Object.values(q.ms).sort((a,b)=>b.busy-a.busy)[0];return`<tr><td>${fa(e)}٪</td><td>${n(q.mk/1440,2)} روز</td><td>${n(q.tpd,1)} تن/روز</td><td>${n(q.tpd*7,0)} / ${n(q.tpd*30,0)}</td><td>${b?b.m.name:'-'}</td></tr>`}).join('');
 const w=wip(r,H),ex=extra(S,r).map(x=>`<tr><td>${x.pr.name}</td><td>${n(x.t,1)} تن</td><td>${x.l}</td></tr>`).join('');
-return`${r.warn.length?`<div class="b er">${[...new Set(r.warn)].slice(0,6).join('<br>')}</div>`:''}
+return`<div class="hero"><div><span>گلوگاه اصلی</span><b>${mx&&mx.busy?mx.m.name:'—'}</b></div><div><span>بار گلوگاه</span><b>${mx&&r.mk?n(mx.busy/r.mk*100,0)+'٪':'—'}</b></div><div><span>مدت برنامه</span><b>${n(r.mk/1440,1)} روز</b></div><div><span>ظرفیت خط</span><b>${n(r.tpd,1)} تن/روز</b></div></div>${r.warn.length?`<div class="b er">${[...new Set(r.warn)].slice(0,6).join('<br>')}</div>`:''}
 <div class="b g"><div class="k"><b>${n(r.M,0)} کیلوگرم</b><span>وزن نظری هر کویل (از فرمول)</span></div><div class="k"><b>${n(r.tpd,1)} تن/روز</b><span>ظرفیت قابل تحقق سالن در این برنامه (راندمان ${fa(S.set.eff)}٪)</span></div><div class="k"><b>${n(tg,0)} / ${n(r.tons,1)} تن</b><span>هدف / تکمیل‌شده کل برنامه</span></div><div class="k"><b>${n(inH,1)} تن</b><span>تکمیل تا پایان ${fa(S.set.days)} روز</span></div></div>
 <div class="b"><h2>بار دستگاه‌ها</h2><div class="w"><table><tr><th>دستگاه</th><th>بار</th><th>ساعت اشغال</th><th>ساعت آزاد</th><th>تن</th><th>کویل</th><th>میانگین انتظار</th></tr>${ms.map(x=>{const l=r.mk?x.busy/r.mk:0;return`<tr><td>${x.m.name}${x.m.ok?'':'<span class=t>نیازمند تأیید</span>'}</td><td><div class=bar><i style="width:${Math.min(100,l*100)}%;background:${colr(l)}"></i></div> ${n(l*100,0)}٪</td><td>${n(x.busy/60)}</td><td>${n(Math.max(0,r.mk-x.busy)/60)}</td><td>${n(x.tons)}</td><td>${fa(x.n)}</td><td>${n(x.n?x.wait/x.n/60:0)} ساعت</td></tr>`}).join('')}</table></div>
 <p>${mx&&mx.busy?`گلوگاه اصلی: <b>${mx.m.name}</b> · بیشترین ظرفیت آزاد: <b>${mn.m.name}</b>`:'برنامه‌ای برای شبیه‌سازی نیست.'}</p></div>
@@ -105,7 +134,7 @@ return`${r.warn.length?`<div class="b er">${[...new Set(r.warn)].slice(0,6).join
 <div class="b g"><div><h2>وضعیت کویل‌ها در پایان ${fa(S.set.days)} روز</h2><table>${Object.entries(w).map(([k,v])=>`<tr><td>${k}</td><td>${fa(v)}</td></tr>`).join('')}</table></div>
 <div><h2>افزودن محصول با ظرفیت آزاد (برآورد)</h2><table><tr><th>محصول</th><th>تناژ قابل افزودن</th><th>محدودکننده</th></tr>${ex}</table><p class=mu>بر اساس ساعت آزاد دستگاه‌ها و مسیر فعلی هر محصول؛ برآورد تقریبی است.</p></div></div>`},
 g(r){pd();const mk=r.mk||1,W=900,L=60,rows=Object.values(r.ms),h=rows.length*26+22,id=Object.keys(r.ms);
-const bl=r.blocks.map(b=>{const y=id.indexOf(b.m)*26+4,x=L+b.s/mk*W,w=Math.max(1,(b.e-b.s)/mk*W);return`<rect x="${x}" y="${y}" width="${w}" height="20" fill="${COL[b.pi%6]}" opacity=".9" style="cursor:pointer" onclick="selC='${b.c}';draw()"><title>${b.c} · ${OPN[b.op]} · ${fT(b.s)}</title></rect>`}).join('');
+const bl=r.blocks.map(b=>{const y=id.indexOf(b.m)*26+4,x=L+b.s/mk*W,w=Math.max(1,(b.e-b.s)/mk*W);return`<rect x="${x}" y="${y}" width="${w}" height="20" fill="${COL[b.pi%6]}" opacity=".9" rx="3" ${b.c==selC?'stroke="var(--ink)" stroke-width="2"':''} style="cursor:pointer" onclick="selC='${b.c}';draw()"><title>${b.c} · ${OPN[b.op]} · ${fT(b.s)}</title></rect>`}).join('');
 const dn=Math.ceil(mk/1440),tk=dn<=60?Array.from({length:dn+1},(_,i)=>`<line x1="${L+i*1440/mk*W}" x2="${L+i*1440/mk*W}" y1="0" y2="${h-14}" stroke="var(--ln)"/><text x="${L+i*1440/mk*W}" y="${h-2}" text-anchor="middle">${i}</text>`).join(''):'';
 const c=r.coils.find(x=>x.id==selC)||r.coils[0];if(tD==null)tD=S.set.days;
 return`<div class="b"><h2>برنامه تولید (سناریو)</h2><div class="w"><table><tr><th>محصول</th><th>تناژ هدف</th><th>اولویت (۱ = بالاتر)</th><th>تعداد کویل</th><th></th></tr>${S.plan.map((x,i)=>`<tr><td><select data-p="plan.${i}.p">${S.products.map(p=>`<option value="${p.id}" ${p.id==x.p?'selected':''}>${p.name}</option>`).join('')}</select></td><td>${num('plan.'+i+'.t',x.t,'تن')}</td><td>${num('plan.'+i+'.pr',x.pr,'','1')}</td><td>${fa(Math.ceil(x.t*1000/r.M-1e-9))}</td><td><button onclick="S.plan.splice(${i},1);save();draw()">حذف</button></td></tr>`).join('')}</table></div>
@@ -128,7 +157,7 @@ s(r){const T=tests();return`<div class=b><h2>مشخصات پایه</h2><div clas
 <div class=r>ورودی ابعاد کویل: <select data-p="set.mode"><option value=rt ${S.set.mode=='rt'?'selected':''}>ضخامت شعاعی آلومینیوم</option><option value=od ${S.set.mode=='od'?'selected':''}>قطر خارجی کویل</option></select>${S.set.mode=='rt'?num('set.rt',S.set.rt,'mm'):num('set.od',S.set.od,'mm')}<span class=mu>شعاع خارجی ${n(S.set.dc/2+rtOf(S.set),1)} mm</span></div><p class=mu>مبنای ظرفیت: ۲۴ ساعت، ۷ روز در هفته، ۳۰ روز در ماه.</p></div>
 <div class=b><h2>پشتیبان‌گیری</h2><div class=r><button onclick="io=JSON.stringify(S);draw()">نمایش پشتیبان JSON</button><button onclick="try{S=JSON.parse(io.trim());if(!S.set)throw 0;save();draw()}catch(e){alert('JSON معتبر نیست؛ متن پشتیبان را در کادر بچسبانید.')}">بازیابی از کادر</button><button onclick="if(confirm('همه تنظیمات به نمونه اولیه برگردد؟')){S=D();save();draw()}">بازنشانی</button></div></div>
 <div class=b><h2>تست‌های خودکار</h2>${T.map(t=>`<div class="${t[1]?'ok':'er'}">${t[1]?'✓':'✗'} ${t[0]}</div>`).join('')}</div>`}};
-function draw(){const r=sim(S,S.set.eff/100);$('#nv').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${v}</button>`).join('');
+function draw(){const r=sim(S,S.set.eff/100);$('#nv').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';fade=1;scrollTo(0,0);draw()">${v}</button>`).join('');
 $('#app').innerHTML=V[tab](r)+(io?`<div class=b><textarea id=io>${io.replace(/</g,'&lt;')}</textarea><div class=r><button onclick="const t=document.getElementById('io');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}">کپی</button><button onclick="io='';draw()">بستن</button></div></div>`:'')}
 const $=s=>document.querySelector(s);
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const v=t.type=='checkbox'?+t.checked:t.type=='number'?+t.value:t.value,a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a.at(-1)]=v;save();draw()});
@@ -136,5 +165,8 @@ const tg=(p,i,m)=>{const a=S.products[p].route[i].m,k=a.indexOf(m);k<0?a.push(m)
 const to=(i,o)=>{const a=S.machines[i].ops,k=a.indexOf(o);k<0?a.push(o):a.splice(k,1);S.machines[i].ok=0;save();draw()};
 const mv=(p,i,d)=>{const a=S.products[p].route,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();draw()};
 const cp=i=>{const c=JSON.parse(JSON.stringify(S.products[i]));c.id='x'+Date.now();c.name+=' (کپی)';S.products.push(c);save();draw()};
+let fade=0;const raw=draw;draw=function(){raw();if(fade){fade=0;const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in')}};
+function th(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),x=c=='dark'?'light':'dark';d.dataset.theme=x;try{localStorage.setItem('aluflow_theme',x)}catch(e){}}
+try{const t=localStorage.getItem('aluflow_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 draw();
 </script></body></html>
