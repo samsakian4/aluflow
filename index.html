@@ -1,4 +1,5 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>AluFlow – شبیه‌ساز ظرفیت و جریان تولید فویل</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16232b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AluFlow"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e8ecef;--sf:#fff;--ink:#1b2830;--mu:#5b6b75;--ln:#cfd7dc;--ac:#17607d;--ok:#2f7d4f;--wn:#b9770e;--bd:#b23a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -57,7 +58,7 @@ footer{text-align:center;color:var(--mu);font-size:12.5px;padding:0 16px 28px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 details.b summary{cursor:pointer;font-weight:800;font-size:16px}details.b[open] summary{margin-bottom:10px}details.b ul,details.b ol{padding-inline-start:22px;margin:6px 0}details.b li{margin:5px 0}details.b p{margin:6px 0}
 </style></head><body>
-<header><div class="top"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#cfd8de"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0e6a8a" stroke-width="3"/><circle cx="16" cy="16" r="3.5" fill="#16232b"/></svg><span>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></span></h1><button class="th" onclick="tab='i';fade=1;scrollTo(0,0);draw()">؟ راهنما</button><button class="th" onclick="th()" aria-label="تغییر تم روشن/تیره">☾ / ☀</button></div><nav id="nv"></nav></header>
+<header><div class="top"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#cfd8de"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0e6a8a" stroke-width="3"/><circle cx="16" cy="16" r="3.5" fill="#16232b"/></svg><span>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></span></h1><button class="th" id="ib" hidden onclick="inst()">⬇ نصب برنامه</button><button class="th" onclick="tab='i';fade=1;scrollTo(0,0);draw()">؟ راهنما</button><button class="th" onclick="th()" aria-label="تغییر تم روشن/تیره">☾ / ☀</button></div><nav id="nv"></nav></header>
 <main id="app"></main><footer>AluFlow · مسیرها و انتساب‌های نمونه نیازمند تأیید است · داده‌ها فقط در مرورگر شما ذخیره می‌شود</footer>
 <script>
 const K='aluflow_v1',OPN={rewind:'بازپیچی',p1:'پاس ۱',p2:'پاس ۲',p3:'پاس ۳',p4:'پاس ۴',p5:'پاس ۵',trim:'تریم',trim2:'تریم دوم',trimshaft:'تریم شفت',double:'دوبله',custom:'عملیات سفارشی'},ALL=Object.keys(OPN),COL=['#17607d','#b9770e','#2f7d4f','#7a4fa0','#b23a2b','#5b6b75'];
@@ -201,5 +202,11 @@ const e0=V.e;V.e=r=>e0(r)+prio();
 let fade=0;const raw=draw;draw=function(){raw();if(fade){fade=0;const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in')}};
 function th(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),x=c=='dark'?'light':'dark';d.dataset.theme=x;try{localStorage.setItem('aluflow_theme',x)}catch(e){}}
 try{const t=localStorage.getItem('aluflow_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+let dip=null;const ib=()=>document.getElementById('ib');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(matchMedia('(display-mode: standalone)').matches)return;dip=e;if(ib())ib().hidden=false});
+const inst=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;if(ib())ib().hidden=true};
+addEventListener('appinstalled',()=>{if(ib())ib().hidden=true});
+if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const i1=V.i;V.i=()=>i1()+`<details class=b open><summary>نصب روی دسکتاپ و موبایل (PWA)</summary><ul><li><b>دسکتاپ (Chrome یا Edge)</b>: صفحه را باز کنید و دکمه «نصب برنامه» بالای صفحه یا آیکون نصب در نوار آدرس را بزنید. برنامه در پنجره جدا و با آیکن خودش باز می‌شود.</li><li><b>اندروید (Chrome)</b>: منوی سه‌نقطه، بعد «نصب برنامه» یا «افزودن به صفحه اصلی».</li><li><b>آیفون و آیپد (Safari)</b>: دکمه اشتراک‌گذاری، بعد Add to Home Screen.</li><li><b>اجرای خودکار با روشن شدن رایانه</b>: بعد از نصب، در Chrome به chrome://apps و در Edge به edge://apps بروید، روی AluFlow راست‌کلیک کنید و زیر منو گزینه «Start app when you sign in» (شروع برنامه هنگام ورود) را فعال کنید. این گزینه فقط در Chrome و Edge نسخه ۹۱ به بالا روی ویندوز، لینوکس و مک هست و خود برنامه نمی‌تواند آن را روشن کند.</li><li><b>آفلاین</b>: بعد از اولین باز شدن با اینترنت، برنامه بدون اینترنت هم باز می‌شود. داده‌ها روی همان دستگاه ذخیره می‌شوند؛ برای انتقال بین دستگاه‌ها از پشتیبان JSON در تنظیمات استفاده کنید.</li></ul></details>`;
 draw();
 </script></body></html>
