@@ -74,6 +74,14 @@ body.pm .w,body.pm #gs{overflow:visible!important}body.pm #gs svg{width:100%!imp
 body.pm input,body.pm select{border:0!important;background:none!important;-webkit-appearance:none;appearance:none;padding:0;min-height:0}
 body.pm table{font-size:11px}body.pm th,body.pm td{padding:3px 5px}body.pm tr{break-inside:avoid}body.pm thead{display:table-header-group}
 body.pm .hero div,body.pm .k{background:#eef2f5!important;color:#111!important}body.pm .hero{box-shadow:none;border:1px solid #bbb}
+body.lock header,body.lock main,body.lock footer{display:none}
+#au{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#16232b,#24404f);z-index:60;overflow:auto}
+#au form{background:var(--sf);border-radius:14px;padding:26px;width:100%;max-width:400px;box-shadow:0 10px 40px #0006}
+#au h2{margin:6px 0 10px;font-size:19px}.gl{display:flex;align-items:center;gap:10px;font-size:20px}
+#au label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mu)}#au label.sh{display:flex;gap:6px;align-items:center;margin-top:8px}
+#au input[type=email],#au input[type=password],#au input[type=text]{width:100%;box-sizing:border-box;padding:9px 12px;font-size:15px}
+#au .p{width:100%;margin-top:14px;padding:10px;font-weight:700}#au .lk{display:flex;justify-content:space-between;margin-top:16px;font-size:13px}#au .lk a{color:var(--ac);cursor:pointer}
+.am{padding:8px 10px;border-radius:8px;font-size:13px;background:color-mix(in srgb,currentColor 10%,transparent)}
 </style></head><body>
 <header><div class="top"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#cfd8de"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0e6a8a" stroke-width="3"/><circle cx="16" cy="16" r="3.5" fill="#16232b"/></svg><span>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></span></h1><button class="th" onclick="openPrint()">🖨 چاپ</button><button class="th" id="sy" hidden onclick="tab='s';fade=1;scrollTo(0,0);draw()">☁</button><button class="th" id="ib" hidden onclick="inst()">⬇ نصب برنامه</button><button class="th" onclick="tab='i';fade=1;scrollTo(0,0);draw()">؟ راهنما</button><button class="th" onclick="th()" aria-label="تغییر تم روشن/تیره">☾ / ☀</button></div><nav id="nv"></nav></header>
 <main id="app"></main><footer>AluFlow · مسیرها و انتساب‌های نمونه نیازمند تأیید است · داده‌ها فقط در مرورگر شما ذخیره می‌شود</footer>
@@ -237,29 +245,80 @@ return`<div class=b><h2>گزارش روزانه دستگاه‌ها و تایم 
 <div class=b><h2>پیشنهاد پر کردن تایم خالی</h2><p class=mu>برای هر دستگاه: اگر هر روز کویل آماده برای آن عملیات اضافه شود، حداکثر چند کیلو در روز جا دارد (سقف همان دستگاه به‌تنهایی؛ مراحل بعدی کویل هم بار می‌گیرند، پس برای اطمینان جدول پایین را ببینید).</p><div class=w><table><tr><th>دستگاه</th><th>تن در ${fa(N)} روز</th><th>ساعت کار</th><th>ساعت خالی</th><th>خالی در روز (ساعت)</th><th>قابل افزودن در روز (کیلو) به‌ازای هر عملیات</th></tr>${ids.map(id=>{const t=tot(id),idle=cap-t.b,m=D[id].m;return`<tr><td>${m.name}</td><td>${n(t.t)}</td><td>${n(t.b/60)}</td><td class=wn>${n(idle/60)}</td><td>${n(idle/60/N)}</td><td>${ops(m).map(o=>`${OPN[o]}: <b>${fa(Math.floor(idle/N*M/dur(S,{op:o,m:[],sp:0},{mass:M},m,ef).occ/10)*10)}</b>`).join(' · ')}</td></tr>`}).join('')}</table></div></div>
 <div class=b><h2>اگر محصول به برنامه اضافه کنیم، چقدر جا داریم؟</h2><p class=mu>با در نظر گرفتن همه مراحل مسیر محصول و ساعت خالی همه دستگاه‌ها در ${fa(N)} روز (برآورد تقریبی). بعد از افزودن، شبیه‌سازی دوباره اجرا می‌شود و اثر واقعی را می‌بینید؛ ردیف اضافه‌شده اولویت پایین‌تری دارد.</p><div class=w><table><tr><th>محصول</th><th>قابل افزودن در روز (کیلو)</th><th>جمع در ${fa(N)} روز (تن)</th><th>محدودکننده</th><th></th></tr>${fl.map(x=>{const tn=Math.floor(x.t*10)/10;return`<tr><td>${x.pr.name}</td><td><b>${fa(Math.floor(x.t*1000/N/10)*10)}</b></td><td>${n(tn,1)}</td><td>${x.l||'—'}</td><td><button ${tn<=0?'disabled':''} onclick="addFill('${x.pr.id}',${tn})">افزودن به برنامه فعال</button></td></tr>`}).join('')}</table></div></div>`}
 const g0=V.g;V.g=r=>{let h=g0(r);const a=h.indexOf('<div class="b"><h2>گانت'),sv=h.indexOf('</svg>',a),e=h.indexOf('</div></div>',sv)+12;if(a>=0&&sv>a&&e>11)h=h.slice(0,a)+gantt(r)+h.slice(e);return h+dailyHTML(r)};
-const SK='aluflow_sync',CAN=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-let SY={},syT=null,syBusy=false,syQ=false,syRetry=0,syPend=false;
-try{SY=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+const SB='https://ilinbmyouxuyeiyymjyk.supabase.co',KEY='sb_publishable_NQh7BBCkIEnlbWaHGVevdQ_MMpIIs12',AK='aluflow_auth',OK='aluflow_owner',CAN=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),RED=/github\.io$/.test(location.hostname)?'https://samsakian4.github.io/aluflow/':location.origin+location.pathname;
+let AU=null,syT=null,syBusy=false,syQ=false,syPend=false,syRetry=0,syS='',gv='login',bound=false;
+try{AU=JSON.parse(localStorage.getItem(AK))}catch(e){}
 if(S.upd===undefined)S.upd=(()=>{try{return localStorage.getItem(K)?1:0}catch(e){return 0}})();
-const b64=s=>btoa(unescape(encodeURIComponent(s))),ub64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
-const syOn=()=>!!(CAN&&SY.tok&&SY.repo),sp=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
-function syst(t,c){const e=document.getElementById('sy');if(e){e.hidden=!CAN;e.textContent='☁ '+t;e.dataset.c=c||''}const q=document.getElementById('sys');if(q)q.textContent=t}
-const gh=(m,body)=>fetch('https://api.github.com/repos/'+SY.repo+'/contents/'+(SY.path||'data.json'),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+SY.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
-async function put(){const r=await gh('PUT',{message:'AluFlow '+new Date().toISOString(),content:b64(JSON.stringify(S)),...(SY.sha?{sha:SY.sha}:{})});if(r.status==409||r.status==422){SY.sha='';const e=new Error('conflict');e.cf=1;throw e}if(!r.ok)throw new Error(r.status==401?'توکن نامعتبر است':(r.status==403||r.status==404)?'دسترسی توکن به ریپو کافی نیست':'خطا '+r.status);SY.sha=(await r.json()).content.sha}
+const aput=()=>{try{AU?localStorage.setItem(AK,JSON.stringify(AU)):localStorage.removeItem(AK)}catch(e){}};
+const hhmm=()=>new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+function syst(t,c){syS=t;const e=document.getElementById('sy');if(e){e.hidden=!(CAN&&AU);e.textContent='☁ '+t;e.dataset.c=c||''}const q=document.getElementById('sys');if(q)q.textContent=t}
+async function sb(path,o){o=o||{};const h={apikey:KEY,'Content-Type':'application/json'};if(o.tok)h.Authorization='Bearer '+o.tok;if(o.pre)h.Prefer=o.pre;let r;
+try{r=await fetch(SB+path,{method:o.m||'GET',headers:h,cache:'no-store',body:o.body?JSON.stringify(o.body):undefined})}catch(e){const x=new Error('offline');x.off=1;throw x}
+const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+if(!r.ok){const x=new Error((j&&(j.msg||j.message||j.error_description))||('خطا '+r.status));x.st=r.status;x.code=j&&(j.error_code||j.code);throw x}return j}
+const ERR={invalid_credentials:'ایمیل یا رمز عبور اشتباه است',email_not_confirmed:'ایمیل هنوز تأیید نشده؛ لینک ارسال‌شده به ایمیل را بزنید',user_already_exists:'این ایمیل قبلاً ثبت‌نام کرده است',email_exists:'این ایمیل قبلاً ثبت‌نام کرده است',weak_password:'رمز عبور ضعیف است؛ حداقل ۸ نویسه و ترجیحاً ترکیبی',over_email_send_rate_limit:'تعداد ایمیل‌های ارسالی زیاد شد؛ چند دقیقه بعد دوباره تلاش کنید',over_request_rate_limit:'درخواست‌ها زیاد بود؛ کمی صبر کنید',same_password:'رمز جدید باید با رمز قبلی فرق داشته باشد',signup_disabled:'ثبت‌نام فعلاً بسته است',validation_failed:'ایمیل یا رمز معتبر نیست'};
+const emsg=e=>e.off?'اتصال اینترنت برقرار نیست':(ERR[e.code]||(/already registered/i.test(e.message)?ERR.user_already_exists:(/invalid login/i.test(e.message)?ERR.invalid_credentials:e.message)));
+function setSess(j){AU={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:(j.user&&j.user.id)||(AU&&AU.uid),em:(j.user&&j.user.email)||(AU&&AU.em)};aput()}
+async function tok(){if(!AU)throw new Error('no session');if(Date.now()>AU.exp){try{setSess(await sb('/auth/v1/token?grant_type=refresh_token',{m:'POST',body:{refresh_token:AU.rt}}))}catch(e){if(e.off)throw e;AU=null;aput();gate('login','نشست شما منقضی شده؛ دوباره وارد شوید');throw e}}return AU.at}
+const dget=async()=>{const t=await tok(),r=await sb('/rest/v1/app_data?select=data,upd&user_id=eq.'+AU.uid,{tok:t});return(r&&r[0])||null};
+const dput=async()=>{const t=await tok();await sb('/rest/v1/app_data?on_conflict=user_id',{m:'POST',tok:t,pre:'resolution=merge-duplicates,return=minimal',body:{user_id:AU.uid,data:S,upd:S.upd||0}})};
 function adopt(rem){S=rem;mig();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}draw()}
-async function sync(mode){if(!syOn())return;if(syBusy){syQ=true;return}syBusy=true;syQ=false;syPend=false;syst('در حال همگام‌سازی…','b');
-try{const r=await gh('GET');let rem=null;if(r.status==404)SY.sha='';else if(r.status==401)throw new Error('توکن نامعتبر یا منقضی است');else if(!r.ok)throw new Error('خطا '+r.status);else{const j=await r.json();rem=JSON.parse(ub64(j.content));SY.sha=j.sha}
-const lu=S.upd||0,ru=rem?(rem.upd||0):-1;
-if(rem&&ru>lu){if(mode=='ask'&&lu>0&&!confirm('روی این دستگاه و در فضای ابری داده هست.\nOK = استفاده از داده ابری\nCancel = جایگزین کردن داده ابری با داده این دستگاه'))await put();else adopt(rem)}
-else if(!rem||lu>ru)await put();
-SY.t=Date.now();sp();syRetry=0;syst('همگام '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),'o')}
-catch(e){if(e.cf&&syRetry<3){syRetry++;syQ=true}else syst('خطا: '+(e.message=='Failed to fetch'?'اتصال اینترنت':e.message),'e')}
+async function sync(mode){if(!CAN||!AU)return;if(syBusy){syQ=true;return}syBusy=true;syQ=false;syPend=false;syst('در حال همگام‌سازی…','b');
+try{const rem=await dget(),lu=S.upd||0,ru=rem?(rem.data.upd||rem.upd||0):-1;
+if(rem&&ru>lu){if(mode=='ask'&&lu>0&&!confirm('روی این دستگاه و در حساب شما داده هست.\nOK = استفاده از داده حساب\nCancel = جایگزین کردن داده حساب با داده این دستگاه'))await dput();else adopt(rem.data)}
+else if(!rem||lu>ru)await dput();
+syRetry=0;syst('همگام '+hhmm(),'o')}
+catch(e){if(e.st==401&&syRetry<2&&AU){syRetry++;AU.exp=0;syQ=true}else syst(e.off?'آفلاین؛ بعداً همگام می‌شود':'خطا: '+emsg(e),e.off?'p':'e')}
 finally{syBusy=false;if(syQ)setTimeout(()=>sync(),1200)}}
-function qpush(){if(!syOn())return;clearTimeout(syT);syPend=true;syst('تغییرات ذخیره‌نشده…','p');syT=setTimeout(()=>sync(),1800)}
-function syConnect(){const r=document.getElementById('syr').value.trim(),t=document.getElementById('syt').value.trim();if(!r||(!t&&!SY.tok)){alert('ریپو و توکن را وارد کنید');return}SY={repo:r,tok:t||SY.tok,path:'data.json'};sp();sync('ask')}
-function syOff(){SY={};try{localStorage.removeItem(SK)}catch(e){}syst('همگام‌سازی خاموش','');draw()}
-if(CAN){syst(syOn()?'آماده':'همگام‌سازی خاموش','');addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(SY.t||0)>15000)sync()});setInterval(()=>{if(!document.hidden&&!syPend&&Date.now()-(SY.t||0)>60000)sync()},30000);setTimeout(()=>sync(),400)}
-const s0=V.s;V.s=r=>s0(r)+`<div class=b><h2>همگام‌سازی ابری</h2>${CAN?`<p>داده‌ها در یک ریپوی خصوصی گیت‌هاب ذخیره و بین همه دستگاه‌ها همگام می‌شوند (تک‌کاربره). هر تغییر چند ثانیه بعد ذخیره می‌شود و دستگاه‌های دیگر حداکثر تا یک دقیقه بعد آن را می‌بینند. هر ذخیره یک نسخه در تاریخچه ریپو است و می‌توان به نسخه قبلی برگشت.</p><div class=r><label>ریپو <input type=text id=syr value='${SY.repo||'samsakian4/aluflow-data'}' style='width:200px'></label><label>توکن <input type=password id=syt placeholder='${SY.tok?'ذخیره شده روی این دستگاه ✓':'github_pat_…'}' style='width:230px'></label></div><div class=r><button class=p onclick='syConnect()'>اتصال و همگام‌سازی</button><button onclick='sync()'>همگام‌سازی همین حالا</button><button onclick='syOff()'>قطع اتصال این دستگاه</button></div><p>وضعیت: <b id=sys>${syOn()?'آماده':'خاموش'}</b></p><ol><li>گیت‌هاب ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.</li><li>Repository access را روی Only select repositories و aluflow-data بگذارید. در Permissions هم Contents را Read and write کنید.</li><li>توکن را همین‌جا وارد کنید. توکن فقط روی همین دستگاه ذخیره می‌شود و جزو داده همگام نیست؛ روی هر دستگاه یک بار لازم است.</li></ol>`:`<p class=mu>همگام‌سازی فقط در سایت اصلی (github.io) یا اپ نصب‌شده کار می‌کند.</p>`}</div>`;
+function qpush(){if(!CAN||!AU)return;clearTimeout(syT);syPend=true;syst('تغییرات ذخیره‌نشده…','p');syT=setTimeout(()=>sync(),1800)}
+/* ---------- صفحه ورود ---------- */
+const GT={login:['ورود','ورود'],signup:['ثبت‌نام','ساخت حساب'],forgot:['فراموشی رمز عبور','ارسال لینک بازیابی'],reset:['تعیین رمز جدید','ذخیره رمز جدید']};
+function gate(v,msg,ok){gv=v;let a=document.getElementById('au');if(!a){a=document.createElement('div');a.id='au';document.body.appendChild(a)}document.body.classList.add('lock');
+const pw=v!='forgot',two=v=='signup'||v=='reset',lk=(t,w)=>`<a onclick="gate('${w}')">${t}</a>`;
+a.innerHTML=`<form onsubmit='return au(event)' novalidate><div class=gl><svg width='34' height='34' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='#cfd8de'/><circle cx='16' cy='16' r='9' fill='none' stroke='#0e6a8a' stroke-width='3'/><circle cx='16' cy='16' r='3.5' fill='#16232b'/></svg><b>AluFlow</b></div><h2>${GT[v][0]}</h2>${v=='forgot'?'<p class=mu>ایمیل حساب را وارد کنید تا لینک تعیین رمز جدید برایتان ارسال شود.</p>':''}${v=='reset'?`<p class=mu>برای حساب <b dir=ltr>${AU&&AU.em||''}</b> رمز جدید انتخاب کنید.</p>`:''}${msg?`<p class='am ${ok?'ok':'er'}'>${msg}</p>`:''}
+${v!='reset'?`<label>ایمیل<input id=aem type=email dir=ltr autocomplete=email inputmode=email></label>`:''}
+${pw?`<label>${v=='reset'?'رمز جدید':'رمز عبور'}<input id=apw type=password dir=ltr autocomplete=${v=='login'?'current-password':'new-password'}></label>`:''}
+${two?`<label>تکرار رمز عبور<input id=ap2 type=password dir=ltr autocomplete=new-password></label>`:''}
+${pw?`<label class=sh><input type=checkbox onchange="document.querySelectorAll('#au input[type=password],#au input[data-pw]').forEach(i=>{i.type=this.checked?'text':'password';i.dataset.pw=1})"> نمایش رمز</label>`:''}
+<button class=p id=abt type=submit>${GT[v][1]}</button>
+<div class=lk>${v=='login'?lk('ثبت‌نام','signup')+lk('رمز را فراموش کرده‌ام','forgot'):v=='reset'?'':lk('بازگشت به ورود','login')}</div></form>`;
+const f=document.getElementById(v=='reset'?'apw':'aem');f&&f.focus()}
+async function au(ev){ev.preventDefault();const v=gv,g=id=>(document.getElementById(id)||{}).value||'',em=g('aem').trim(),p=g('apw'),b=document.getElementById('abt');
+const bad=m=>{gate(v,m);const e=document.getElementById('aem');if(e)e.value=em;return false};
+if(v!='reset'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return bad('ایمیل را درست وارد کنید');
+if(v!='forgot'&&(v=='login'?!p:p.length<8))return bad(v=='login'?'رمز عبور را وارد کنید':'رمز عبور باید حداقل ۸ نویسه باشد');
+if((v=='signup'||v=='reset')&&p!==g('ap2'))return bad('تکرار رمز با رمز عبور یکسان نیست');
+b.disabled=true;b.textContent='صبر کنید…';
+try{if(v=='login'){setSess(await sb('/auth/v1/token?grant_type=password',{m:'POST',body:{email:em,password:p}}));start('ask')}
+else if(v=='signup'){const j=await sb('/auth/v1/signup?redirect_to='+encodeURIComponent(RED),{m:'POST',body:{email:em,password:p}});if(j&&j.access_token){setSess(j);start('ask')}else gate('login','ایمیل تأیید برای شما ارسال شد؛ لینک آن را بزنید و بعد وارد شوید.',1)}
+else if(v=='forgot'){await sb('/auth/v1/recover?redirect_to='+encodeURIComponent(RED),{m:'POST',body:{email:em}});gate('login','اگر این ایمیل ثبت شده باشد، لینک تعیین رمز جدید ارسال شد. پوشه اسپم را هم ببینید.',1)}
+else{await sb('/auth/v1/user',{m:'PUT',tok:AU.at,body:{password:p}});start('ask')}}
+catch(e){bad(emsg(e))}return false}
+function start(mode){const a=document.getElementById('au');if(a)a.remove();document.body.classList.remove('lock');
+let ow=null;try{ow=localStorage.getItem(OK)}catch(e){}if(ow&&ow!==AU.uid){S=D();S.upd=0;mig();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+try{localStorage.setItem(OK,AU.uid)}catch(e){}
+draw();syst('در حال همگام‌سازی…','b');sync(mode)}
+function boot(){if(!CAN)return;
+if(!bound){bound=true;addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden&&!syPend)sync()},60000);addEventListener('hashchange',()=>{if(/access_token|error=/.test(location.hash))boot()})}
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get('error')||h.get('access_token')){const ty=h.get('type'),er=h.get('error_description');history.replaceState(null,'',location.pathname+location.search);
+if(h.get('error')){gate('login',/expired/i.test(er||'')?'لینک منقضی شده یا قبلاً استفاده شده؛ دوباره درخواست دهید':'لینک نامعتبر است');return}
+AU={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()+((+h.get('expires_in')||3600)*1000)-60000};
+sb('/auth/v1/user',{tok:AU.at}).then(u=>{AU.uid=u.id;AU.em=u.email;aput();ty=='recovery'?gate('reset'):start('ask')}).catch(()=>{AU=null;aput();gate('login','لینک نامعتبر یا منقضی است')});return}
+AU?start():gate('login')}
+async function logout(){if(!confirm('از حساب خارج می‌شوید؟ آخرین تغییرات ابتدا ذخیره و نسخه محلی این دستگاه پاک می‌شود.'))return;
+let ok=true;try{await dput()}catch(e){ok=false}
+if(!ok&&!confirm('اتصال برقرار نیست و آخرین تغییرات ذخیره نشد. با خروج، داده این دستگاه پاک می‌شود. ادامه می‌دهید؟'))return;
+try{await sb('/auth/v1/logout',{m:'POST',tok:AU.at})}catch(e){}
+AU=null;aput();try{localStorage.removeItem(K);localStorage.removeItem(OK)}catch(e){}S=D();S.upd=0;mig();syst('','');gate('login')}
+function chpw(){document.getElementById('hist').innerHTML=`<div class=r><input type=password id=np1 placeholder='رمز جدید (حداقل ۸ نویسه)' style='width:230px'><input type=password id=np2 placeholder='تکرار رمز جدید' style='width:200px'><button class=p onclick='doPw()'>ذخیره رمز</button></div><p class=mu id=pwm></p>`}
+async function doPw(){const a=document.getElementById('np1').value,b=document.getElementById('np2').value,m=document.getElementById('pwm');if(a.length<8){m.textContent='رمز باید حداقل ۸ نویسه باشد';return}if(a!==b){m.textContent='تکرار رمز یکسان نیست';return}
+try{await sb('/auth/v1/user',{m:'PUT',tok:await tok(),body:{password:a}});m.textContent='رمز تغییر کرد ✓'}catch(e){m.textContent=emsg(e)}}
+async function openHist(){const h=document.getElementById('hist');h.textContent='در حال دریافت…';
+try{const r=await sb('/rest/v1/app_data_history?select=id,saved_at&order=saved_at.desc&limit=20',{tok:await tok()});
+h.innerHTML=r.length?`<p class=mu>نسخه‌های قبلی داده شما (حداکثر یکی در هر ۱۰ دقیقه):</p><table>${r.map(x=>`<tr><td>${new Date(x.saved_at).toLocaleString('fa-IR')}</td><td><button onclick='restoreV(${x.id})'>بازیابی این نسخه</button></td></tr>`).join('')}</table>`:'<p class=mu>هنوز نسخه قبلی ثبت نشده است.</p>'}catch(e){h.textContent=emsg(e)}}
+async function restoreV(id){if(!confirm('داده فعلی با این نسخه جایگزین شود؟'))return;try{const r=await sb('/rest/v1/app_data_history?select=data&id=eq.'+id,{tok:await tok()});if(!r[0])return;const d=r[0].data;d.upd=Date.now();adopt(d);save()}catch(e){alert(emsg(e))}}
+const s0=V.s;V.s=r=>s0(r)+((CAN&&AU)?`<div class=b><h2>حساب کاربری</h2><p>وارد شده با <b dir=ltr>${AU.em||''}</b>. هر تغییر خودکار در حساب شما ذخیره می‌شود و روی همه دستگاه‌ها دیده می‌شود.</p><p>وضعیت: <b id=sys>${syS||'آماده'}</b></p><div class=r><button onclick='sync()'>همگام‌سازی همین حالا</button><button onclick='openHist()'>نسخه‌های قبلی</button><button onclick='chpw()'>تغییر رمز</button><button onclick='logout()'>خروج</button></div><div id=hist></div></div>`:'');
 const PP={A4:[210,297],A3:[297,420],Letter:[216,279]},el=id=>document.getElementById(id);
 let PO={paper:'A4',land:1,fit:'w',mar:10};try{Object.assign(PO,JSON.parse(localStorage.getItem('aluflow_print')||'{}'))}catch(e){}
 const ptitle=k=>`<div class=pt><b>AluFlow · ${TABS[k]}</b><span>${S.plans[S.ap].name} · راندمان ${fa(S.set.eff)}٪ · ${new Date().toLocaleDateString('fa-IR')}</span></div>`;
@@ -290,4 +349,5 @@ addEventListener('appinstalled',()=>{if(ib())ib().hidden=true});
 if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const i1=V.i;V.i=()=>i1()+`<details class=b open><summary>نصب روی دسکتاپ و موبایل (PWA)</summary><ul><li><b>دسکتاپ (Chrome یا Edge)</b>: صفحه را باز کنید و دکمه «نصب برنامه» بالای صفحه یا آیکون نصب در نوار آدرس را بزنید. برنامه در پنجره جدا و با آیکن خودش باز می‌شود.</li><li><b>اندروید (Chrome)</b>: منوی سه‌نقطه، بعد «نصب برنامه» یا «افزودن به صفحه اصلی».</li><li><b>آیفون و آیپد (Safari)</b>: دکمه اشتراک‌گذاری، بعد Add to Home Screen.</li><li><b>اجرای خودکار با روشن شدن رایانه</b>: بعد از نصب، در Chrome به chrome://apps و در Edge به edge://apps بروید، روی AluFlow راست‌کلیک کنید و زیر منو گزینه «Start app when you sign in» (شروع برنامه هنگام ورود) را فعال کنید. این گزینه فقط در Chrome و Edge نسخه ۹۱ به بالا روی ویندوز، لینوکس و مک هست و خود برنامه نمی‌تواند آن را روشن کند.</li><li><b>آفلاین</b>: بعد از اولین باز شدن با اینترنت، برنامه بدون اینترنت هم باز می‌شود. داده‌ها روی همان دستگاه ذخیره می‌شوند؛ برای انتقال بین دستگاه‌ها از پشتیبان JSON در تنظیمات استفاده کنید.</li></ul></details>`;
 draw();
+boot();
 </script></body></html>
