@@ -82,6 +82,8 @@ body.lock header,body.lock main,body.lock footer{display:none}
 #au input[type=email],#au input[type=password],#au input[type=text]{width:100%;box-sizing:border-box;padding:9px 12px;font-size:15px}
 #au .p{width:100%;margin-top:14px;padding:10px;font-weight:700}#au .lk{display:flex;justify-content:space-between;margin-top:16px;font-size:13px}#au .lk a{color:var(--ac);cursor:pointer}
 .am{padding:8px 10px;border-radius:8px;font-size:13px;background:color-mix(in srgb,currentColor 10%,transparent)}
+#au .vk{width:68px;height:68px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:36px;margin:16px auto 6px}
+#au .gl svg{width:34px!important;height:34px!important;max-width:none;flex:none}
 </style></head><body>
 <header><div class="top"><h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#cfd8de"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0e6a8a" stroke-width="3"/><circle cx="16" cy="16" r="3.5" fill="#16232b"/></svg><span>AluFlow<small>شبیه‌ساز ظرفیت و جریان تولید فویل</small></span></h1><button class="th" onclick="openPrint()">🖨 چاپ</button><button class="th" id="sy" hidden onclick="tab='s';fade=1;scrollTo(0,0);draw()">☁</button><button class="th" id="ib" hidden onclick="inst()">⬇ نصب برنامه</button><button class="th" onclick="tab='i';fade=1;scrollTo(0,0);draw()">؟ راهنما</button><button class="th" onclick="th()" aria-label="تغییر تم روشن/تیره">☾ / ☀</button></div><nav id="nv"></nav></header>
 <main id="app"></main><footer>AluFlow · مسیرها و انتساب‌های نمونه نیازمند تأیید است · داده‌ها فقط در مرورگر شما ذخیره می‌شود</footer>
@@ -298,13 +300,19 @@ function start(mode){const a=document.getElementById('au');if(a)a.remove();docum
 let ow=null;try{ow=localStorage.getItem(OK)}catch(e){}if(ow&&ow!==AU.uid){S=D();S.upd=0;mig();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 try{localStorage.setItem(OK,AU.uid)}catch(e){}
 draw();syst('در حال همگام‌سازی…','b');sync(mode)}
+let vt=null;
+function verified(ty){gv='ok';let a=document.getElementById('au');if(!a){a=document.createElement('div');a.id='au';document.body.appendChild(a)}document.body.classList.add('lock');
+const t=ty=='email_change'?'ایمیل جدید شما تأیید شد':'ایمیل شما تأیید شد';
+a.innerHTML=`<form onsubmit='return false' style='text-align:center'><div class=gl style='justify-content:center'><svg width='34' height='34' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='#cfd8de'/><circle cx='16' cy='16' r='9' fill='none' stroke='#0e6a8a' stroke-width='3'/><circle cx='16' cy='16' r='3.5' fill='#16232b'/></svg><b>AluFlow</b></div><div class=vk>✓</div><h2>${t}</h2><p class=mu dir=ltr>${(AU&&AU.em)||''}</p><p class=mu>حساب شما فعال شد. چند لحظه دیگر خودکار وارد نرم‌افزار می‌شوید…</p><button class=p type=button onclick='goApp()'>ورود به نرم‌افزار</button></form>`;
+clearTimeout(vt);vt=setTimeout(goApp,3500)}
+function goApp(){clearTimeout(vt);if(gv=='ok')start('ask')}
 function boot(){if(!CAN)return;
 if(!bound){bound=true;addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden&&!syPend)sync()},60000);addEventListener('hashchange',()=>{if(/access_token|error=/.test(location.hash))boot()})}
 const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('error')||h.get('access_token')){const ty=h.get('type'),er=h.get('error_description');history.replaceState(null,'',location.pathname+location.search);
-if(h.get('error')){gate('login',/expired/i.test(er||'')?'لینک منقضی شده یا قبلاً استفاده شده؛ دوباره درخواست دهید':'لینک نامعتبر است');return}
+if(h.get('error')){gate('login',/expired|invalid/i.test(er||'')?'این لینک منقضی شده یا قبلاً استفاده شده است. اگر ایمیلتان را قبلاً تأیید کرده‌اید، همین‌جا وارد شوید؛ وگرنه دوباره ثبت‌نام کنید یا «رمز را فراموش کرده‌ام» را بزنید.':'لینک نامعتبر است');return}
 AU={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()+((+h.get('expires_in')||3600)*1000)-60000};
-sb('/auth/v1/user',{tok:AU.at}).then(u=>{AU.uid=u.id;AU.em=u.email;aput();ty=='recovery'?gate('reset'):start('ask')}).catch(()=>{AU=null;aput();gate('login','لینک نامعتبر یا منقضی است')});return}
+sb('/auth/v1/user',{tok:AU.at}).then(u=>{AU.uid=u.id;AU.em=u.email;aput();ty=='recovery'?gate('reset'):(ty=='signup'||ty=='invite'||ty=='email_change'||ty=='magiclink')?verified(ty):start('ask')}).catch(()=>{AU=null;aput();gate('login','لینک نامعتبر یا منقضی است')});return}
 AU?start():gate('login')}
 async function logout(){if(!confirm('از حساب خارج می‌شوید؟ آخرین تغییرات ابتدا ذخیره و نسخه محلی این دستگاه پاک می‌شود.'))return;
 let ok=true;try{await dput()}catch(e){ok=false}
